@@ -1,0 +1,29 @@
+version: '3'
+
+services:
+  crm-backend:
+    container_name: crm-backend
+    build:
+      context: .
+      dockerfile: Dockerfile
+    image: crm-backend:latest
+    restart: unless-stopped
+    ports:
+      - "3001:3001"
+    environment:
+      - PORT=3001
+      - NODE_ENV=production
+      # Fill these in CasaOS UI settings or .env file
+      - SUPABASE_URL=${SUPABASE_URL}
+      - SUPABASE_KEY=${SUPABASE_KEY}
+      - SUPABASE_SERVICE_ROLE_KEY=${SUPABASE_SERVICE_ROLE_KEY}
+      - JWT_SECRET=${JWT_SECRET}
+      - CORS_ORIGIN=${CORS_ORIGIN:-*}
+    volumes:
+      - ./logs:/app/logs
+    networks:
+      - crm-network
+
+networks:
+  crm-network:
+    driver: bridge
