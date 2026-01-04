@@ -3,6 +3,7 @@ import {
   NotFoundException,
   BadRequestException,
   ConflictException,
+  InternalServerErrorException,
 } from '@nestjs/common';
 import { SupabaseService } from '../common/supabase.service';
 import { CreateUserDto } from './dto/create-user.dto';
@@ -28,11 +29,18 @@ export class UsersService {
     }
 
     // Check if username exists
-    const { data: existingUser } = await supabase
+    const { data: existingUser, error: checkError } = await supabase
       .from('users')
       .select('id')
       .eq('username', createUserDto.username)
-      .single();
+      .maybeSingle();
+
+    if (checkError) {
+      console.error('❌ Error checking username existence:', checkError);
+      throw new InternalServerErrorException(
+        `Failed to check username availability: ${checkError.message}`,
+      );
+    }
 
     if (existingUser) {
       throw new ConflictException('Username already exists');
@@ -64,7 +72,9 @@ export class UsersService {
 
     if (error) {
       console.error('❌ Failed to create user:', error);
-      throw new Error(`Failed to create user: ${error.message}`);
+      throw new InternalServerErrorException(
+        `Failed to create user: ${error.message}`,
+      );
     }
 
     // Remove password_hash from response

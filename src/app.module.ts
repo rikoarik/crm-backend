@@ -7,8 +7,10 @@ import { CommonModule } from './common/common.module';
 import { ProvincesModule } from './provinces/provinces.module';
 import { UsersModule } from './users/users.module';
 import { ProposalsModule } from './proposals/proposals.module';
+import { AppController } from './app.controller';
 
 @Module({
+  controllers: [AppController],
   imports: [
     ConfigModule.forRoot({
       isGlobal: true,
@@ -23,5 +25,5 @@ import { ProposalsModule } from './proposals/proposals.module';
     ProposalsModule,
   ],
 })
-export class AppModule {}
+export class AppModule { }
 
